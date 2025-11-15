@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Простая форма + Админка</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: #0056b3; }
+    .correct { color: green; font-weight: bold; }
+    .wrong { color: red; }
+    #adminBtn {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      background: #28a745;
+    }
+    #adminPanel {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .user-entry {
+      background: #333;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+    }
+    .msg-input { display: flex; gap: 5px; }
+    .msg-input input { flex: 1; }
+    .msg-input button { width: auto; }
+  </style>
+</head>
+<body>
+
+  <button id="adminBtn" onclick="openAdmin()">Админ</button>
+
+  <div class="container">
+    <h2>Введите ваше имя:</h2>
+    <input type="text" id="nameInput" placeholder="Например: Абиш" />
+    <button onclick="checkName()">Отправить</button>
+    <p id="result"></p>
+  </div>
+
+  <!-- Админ-панель -->
+  <div id="adminPanel">
+    <button style="float:right; background:#dc3545;" onclick="closeAdmin()">×</button>
+    <h2>Админка (MyxammedLocal)</h2>
+    <p>Пароль: <strong>11111</strong></p>
+    <hr>
+    <h3>Ответы пользователей:</h3>
+    <div id="userList"></div>
+
+    <div class="msg-input">
+      <input type="text" id="msgText" placeholder="Сообщение или ссылка..." />
+      <button onclick="sendMessage()">Отправить</button>
+    </div>
+  </div>
+
+  <script>
+    const correctNames = ["Абиш", "абиш"];
+    const users = [];
+    let currentUser = null;
+
+    function checkName() {
+      const input = document.getElementById("nameInput").value.trim();
+      const result = document.getElementById("result");
+
+      if (correctNames.includes(input)) {
+        result.innerHTML = `<span class="correct">Верно! Добро пожаловать, ${input}!</span>`;
+        currentUser = { name: input, correct: true };
+      } else {
+        result.innerHTML = `<span class="wrong">Неправильно. Попробуй ещё.</span>`;
+        currentUser = { name: input, correct: false };
+      }
+
+      users.push(currentUser);
+      updateAdminPanel();
+    }
+
+    function openAdmin() {
+      const pass = prompt("Пароль админа:");
+      if (pass === "11111") {
+        document.getElementById("adminPanel").style.display = "block";
+        updateAdminPanel();
+      } else {
+        alert("Неверный пароль!");
+      }
+    }
+
+    function closeAdmin() {
+      document.getElementById("adminPanel").style.display = "none";
+    }
+
+    function updateAdminPanel() {
+      const list = document.getElementById("userList");
+      list.innerHTML = "";
+      users.forEach(u => {
+        const div = document.createElement("div");
+        div.className = "user-entry";
+        div.innerHTML = `<strong>${u.name}</strong> — ${u.correct ? "Правильно" : "Неправильно"}`;
+        if (u.message) {
+          div.innerHTML += `<br><small>Сообщение: <a href="${u.message}" target="_blank" style="color:#0cf;">${u.message}</a></small>`;
+        }
+        list.appendChild(div);
+      });
+    }
+
+    function sendMessage() {
+      const msg = document.getElementById("msgText").value.trim();
+      if (!msg || !currentUser) return;
+
+      // Показываем сообщение только последнему правильному пользователю
+      if (currentUser.correct) {
+        currentUser.message = msg;
+        alert(`Сообщение отправлено ${currentUser.name}:\n"${msg}"`);
+        updateAdminPanel();
+        document.getElementById("msgText").value = "";
+      } else {
+        alert("Сообщение можно отправить только тем, кто правильно ответил!");
+      }
+    }
+
+    // Авто-обновление (имитация)
+    setInterval(() => {
+      if (document.getElementById("adminPanel").style.display === "block") {
+        updateAdminPanel();
+      }
+    }, 2000);
+  </script>
+
+</body>
+</html>
